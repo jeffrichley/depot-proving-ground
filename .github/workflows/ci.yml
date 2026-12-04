@@ -1,0 +1,23 @@
+name: ci
+on:
+  pull_request:
+
+jobs:
+  # Skipped when the PR title carries [skip-job]: the "skipped required job" contract case.
+  skippable:
+    if: ${{ !contains(github.event.pull_request.title, '[skip-job]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+
+  # The one aggregate required check. Always runs.
+  check:
+    needs: [skippable]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: FAIL marker fails the check
+        run: test ! -e FAIL
+      - name: uses_lib needs lib.txt (stale-base break)
+        run: if [ -e uses_lib ] && [ ! -e lib.txt ]; then exit 1; fi

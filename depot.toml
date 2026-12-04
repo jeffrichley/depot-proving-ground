@@ -1,0 +1,2 @@
+# Depot rules for the proving ground. Defaults otherwise.
+auto_merge = true
